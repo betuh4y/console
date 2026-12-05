@@ -1479,7 +1479,7 @@ function textoWhats(p, formato) {
   L.push('*Norteldata · Consoles Byne*');
   L.push('*Projeto:* ' + i.nome + (i.local ? ' (' + i.local + ')' : ''));
   if (i.os) L.push('*OS:* nº ' + fmtOS(i.os));
-  L.push('*Status:* ' + (concl ? '✅ Concluído' : '🔧 Em andamento'));
+  L.push('*Status:* ' + (concl ? 'CONCLUÍDO' : 'Em andamento'));
   L.push('*Configuradas:* ' + s.cfg + '/' + s.total + '  ·  *Aprovadas:* ' + s.aprovada + '/' + s.total + (s.falha ? '  ·  *Com falha:* ' + s.falha : ''));
   var tec = tecnicosDo(p); if (tec.length) L.push('*Técnicos:* ' + tec.join(', '));
   L.push('*Atualizado:* ' + dh(Date.now()));
@@ -1487,7 +1487,7 @@ function textoWhats(p, formato) {
     var falhas = cs.filter(function (c) { return situacao(p, c).id === 'falha'; });
     if (falhas.length) {
       L.push(''); L.push('*Com falha:*');
-      falhas.forEach(function (c) { var r = regDe(p, c.cid); L.push('❌ ' + c.nome + ' — ' + i.itens.filter(function (it) { return testeDe(r, it) === 'falha'; }).join(', ') + (r.obs ? ' (' + r.obs + ')' : '')); });
+      falhas.forEach(function (c) { var r = regDe(p, c.cid); L.push('- ' + c.nome + ' — ' + i.itens.filter(function (it) { return testeDe(r, it) === 'falha'; }).join(', ') + (r.obs ? ' (' + r.obs + ')' : '')); });
     }
     return L.join('\n');
   }
@@ -1500,15 +1500,12 @@ function textoWhats(p, formato) {
   L.push('*Consoles (' + cs.length + ')*');
   cs.forEach(function (c, k) {
     var r = regDe(p, c.cid), si = situacao(p, c).id;
-    var ic = si === 'aprovada' ? '✅' : si === 'falha' ? '❌' : r.cfg ? '🔵' : '⏳';
-    var linha = ic + ' ' + pad(k + 1) + ' · ' + c.nome + ' — ' + c.ip;
-    if (si === 'falha') linha += '\n      falha: ' + i.itens.filter(function (it) { return testeDe(r, it) === 'falha'; }).join(', ') + (r.obs ? ' (' + r.obs + ')' : '');
-    else if (!r.cfg) linha += ' (não configurada)';
+    var st = si === 'aprovada' ? 'Aprovada' : si === 'falha' ? '*FALHA*' : r.cfg ? (si === 'emteste' ? 'Em teste' : 'Configurada, falta teste') : 'Não configurada';
+    var linha = pad(k + 1) + ' · ' + c.nome + ' — ' + c.ip + ' — ' + st;
+    if (si === 'falha') linha += '\n      ' + i.itens.filter(function (it) { return testeDe(r, it) === 'falha'; }).join(', ') + (r.obs ? ' (' + r.obs + ')' : '');
     L.push(linha);
     if (formato === 'comandos') L.push('```' + comando(i, c).trim() + '```');
   });
-  L.push('');
-  L.push('✅ aprovada · 🔵 configurada, falta teste · ❌ falha · ⏳ pendente');
   return L.join('\n');
 }
 var waFormato = 'lista';
@@ -1522,7 +1519,7 @@ function modalWhats(id) {
     '<label>Prévia</label><textarea class="wa-prev" id="waTxt" readonly></textarea>' +
     '<div class="nota">Mensagens muito longas podem não abrir pelo link. Nesse caso, use <b>Copiar</b> e cole no grupo.</div>', [
       { txt: 'Copiar', cls: 'btn-sec', acao: function () { copiar($('waTxt').value, 'Mensagem copiada'); } },
-      { txt: 'Abrir WhatsApp', cls: 'btn-wa', acao: function () { window.open('https://wa.me/?text=' + encodeURIComponent($('waTxt').value), '_blank'); } }]);
+      { txt: 'Abrir WhatsApp', cls: 'btn-wa', acao: function () { window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent($('waTxt').value), '_blank'); } }]);
   function atualizar() { waFormato = $('waFmt').value; $('waTxt').value = textoWhats(projetos[id], waFormato); }
   $('waFmt').onchange = atualizar; atualizar();
 }
